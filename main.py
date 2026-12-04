@@ -1,13 +1,13 @@
 import os,json,urllib.request as U
 E=os.environ["MAKEFUN_ENV_URL"]
 def P(p,b):
- return json.load(U.urlopen(U.Request(E+p,json.dumps(b).encode(),{"content-type":"application/json"})))
+ return json.load(U.urlopen(E+p,json.dumps(b).encode()))
 S=[-1]*128;J=[-1]*128;MM=[0]*32;KK=[0]*32
 for q in range(32):
  r=q>>2;f=2*(q&3)+(r&1)
  a=[0,0,2,4,7,11,16,0][r]
  if 2<=r<=5 and 2<=f<=5:a+=3
- if f in(0,7):a-=1
+ if f%7==0:a-=1
  if r==0:a+=8 if f in(2,6) else 4 if f==4 else 0
  MM[q]=a
  c=min(f,7-f)+min(r,7-r);KK[q]=3*c-6
@@ -37,7 +37,7 @@ def gen(us,th,k,s):
  while x:
   b=x&-x;q=b.bit_length()-1;x^=b
   kg=k>>q&1;j(q,q,0 if kg else mf,3 if kg else mf+1,oc&~b,th,0,kg)
- if out:return list(set(out))
+ if out:return[*{*out}]
  x=us
  while x:
   b=x&-x;q=b.bit_length()-1;x^=b
@@ -66,8 +66,8 @@ def ev(us,th,k,s):
   else:mat-=MAN;po-=MM[31-q if bm else q]
  z=mat+po+int(mat*(24-(us|th).bit_count())/96)
  return z
-class X(Exception):pass
-N=0;LM=0;H=[0]*2048;KL=[-1]*2048;TT={}
+X=Exception
+H=[0]*2048;KL=[-1]*2048;TT={};TOT=0;GB=9000000
 def ne(us,th,k,s,q,d,a,b,pl):
  global N
  N+=1
@@ -104,13 +104,13 @@ def ne(us,th,k,s,q,d,a,b,pl):
    break
  TT[ky]=(d,0 if be<=a0 else 1 if be>=b else 2,be,bm)
  return be
-def find(g,rm,us,th,k,s,q):
- global N,LM,H,KL,TT
- if len(rm)==1:return rm[0]
+def find(rm,us,th,k,s,q):
+ global N,LM,H,KL,TT,TOT
+ if len(rm)==1 or TOT>GB:return rm[0]
  TT={};H=[0]*2048;KL=[-1]*2048
  od=rm[:];bm=rm[0];N=0
  for d in range(1,64):
-  LM=8000
+  LM=min(8000,GB-TOT)
   try:
    a=-MT-1;sc=[]
    for m in od:
@@ -121,6 +121,7 @@ def find(g,rm,us,th,k,s,q):
    sc.sort(key=lambda z:-z[0]);od=[m for v,m in sc];bm=od[0]
    if a>MT-900:break
   except X:break
+ TOT+=N
  return bm
 while 1:
  g=P("/game",{})
@@ -140,4 +141,4 @@ while 1:
    for i in range(len(x)-1):
     if abs((x[i]>>2)-(x[i+1]>>2))==2:c|=1<<md(x[i],x[i+1])
    mp[x[0]|x[-1]<<5|c<<10]=t
-  g=P("/move",{"game":g["game"],"move":mp[find(g,list(mp),us,th,k,s,q)]})
+  g=P("/move",{"game":g["game"],"move":mp[find(list(mp),us,th,k,s,q)]})
